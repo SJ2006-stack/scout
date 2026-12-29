@@ -43,4 +43,24 @@ describe("user directory", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("creates a signed-in local account for the development session cookie", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scout-local-dev-"));
+    try {
+      const directory = new UserDirectory(join(dir, "scout.sqlite"));
+      assert.equal(directory.account(USER), null);
+      const account = directory.ensureLocalDevUser(USER, 50);
+      assert.equal(account?.id, USER);
+      assert.equal(account?.email, "local-dev@gmail.com");
+      assert.equal(account?.phone, "+919876543210");
+      assert.equal(account?.name, "Local");
+      assert.equal(account?.aboutDone, true);
+      assert.equal(account?.onboarded, true);
+      const again = directory.ensureLocalDevUser(USER, 80);
+      assert.equal(again?.email, "local-dev@gmail.com");
+      assert.equal(directory.user(USER)?.lastSeenAt, 80);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

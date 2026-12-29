@@ -71,7 +71,7 @@ The Android app in `android/` opens `https://scout.shrianshjaiswal.me`, the Azur
 
 ## Deployment
 
-The GitHub workflow in `.github/workflows/deploy.yml` still runs `npm ci`, `npm test`, and `npm run build`, then publishes a zip to the existing Azure apps. Those apps are the Node 22 stack. That stack has no Chromium binary and no system libraries, so the worker cannot start there.
+The GitHub workflow in `.github/workflows/deploy.yml` runs `npm ci`, `npm test`, and `npm run build`, then packs an artifact. It does not publish to a host. A Node zip stack has no Chromium binary and no system libraries, so the worker cannot start there. Use `deploy/site.Dockerfile` when the process needs Chromium.
 
 `deploy/site.Dockerfile` is the full site, including chat, with Chromium installed. It sets `BROWSER_WORKER_ENABLED=1`, `BROWSER_HEADED=0`, and `SCOUT_CONTAINER=1`. Headless Chromium in that container starts with `--no-sandbox` and `--disable-dev-shm-usage`. The window stays hidden because Azure has no display. `SCOUT_AGENT` and `BROWSER_PROFILE_KEY` stay Azure application settings, not layers in the image. Build it from `scout/` after `npm run build`:
 

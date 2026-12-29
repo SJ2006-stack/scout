@@ -25,6 +25,7 @@ const vite = await createViteServer({
 server.on("request", (request: IncomingMessage, response: ServerResponse) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   if (request.method === "GET" && url.pathname === "/api/dev/session" && isLoopback(request)) {
+    deps.directory?.ensureLocalDevUser(DEV_USER, Date.now());
     setSessionCookie(response, DEV_USER);
     response.writeHead(302, { location: "/" });
     response.end();
