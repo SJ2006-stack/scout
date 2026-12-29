@@ -230,6 +230,29 @@ export class UserDirectory {
     return { id, email };
   }
 
+  /**
+   * Local `npm run dev` only. Creates a signed-in, onboarded account so
+   * `/api/dev/session` can open chat without Firebase keys.
+   */
+  ensureLocalDevUser(userId: string, now: number): Account | null {
+    if (!USER_ID.test(userId)) return null;
+    const email = "local-dev@gmail.com";
+    const phone = "+919876543210";
+    const name = "Local";
+    this.db.prepare(
+      `INSERT INTO users (id, created_at, last_seen_at, email, phone, preferred_name, about_at, onboarded_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         email = COALESCE(NULLIF(users.email, ''), excluded.email),
+         phone = COALESCE(NULLIF(users.phone, ''), excluded.phone),
+         preferred_name = COALESCE(NULLIF(users.preferred_name, ''), excluded.preferred_name),
+         about_at = COALESCE(users.about_at, excluded.about_at),
+         onboarded_at = COALESCE(users.onboarded_at, excluded.onboarded_at),
+         last_seen_at = excluded.last_seen_at`,
+    ).run(userId, now, now, email, phone, name, now, now);
+    return this.account(userId);
+  }
+
   private upsertBrowser(session: BrowserLink): void {
     if (!USER_ID.test(session.ownerId) || !USER_ID.test(session.id) || !USER_ID.test(session.taskId)) return;
     this.touch(session.ownerId, session.updatedAt);
